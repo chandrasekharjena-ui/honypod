@@ -1,0 +1,5 @@
+region           = "us-east-1"
+instance_type    = "t3.micro"
+alert_email      = "you@example.com"
+from_email       = "honeypot@yourdomain.com"
+sendgrid_api_key = "SG.xxxxxxxxxxxxxxxxxxxx"

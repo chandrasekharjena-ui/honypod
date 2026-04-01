@@ -1,0 +1,57 @@
+services:
+
+  # ── SSH / Telnet honeypot ──────────────────────────────────────────────────
+  cowrie:
+    image: cowrie/cowrie:latest
+    restart: unless-stopped
+    ports:
+      - "22:2222"
+      - "23:2223"
+    volumes:
+      - ./cowrie/cowrie.cfg:/cowrie/etc/cowrie.cfg:ro
+      - cowrie_logs:/cowrie/var/log/cowrie
+    environment:
+      - COWRIE_TELNET_ENABLED=yes
+    networks:
+      - honeypot
+
+  # ── Multi-service honeypot (FTP, HTTP, MySQL, MSSQL, RDP, VNC, SNMP) ──────
+  opencanary:
+    build: ./opencanary
+    restart: unless-stopped
+    ports:
+      - "21:21"       # FTP
+      - "80:80"       # HTTP
+      - "8080:8080"   # HTTP alt
+      - "1433:1433"   # MSSQL
+      - "3306:3306"   # MySQL
+      - "3389:3389"   # RDP
+      - "5900:5900"   # VNC
+      - "161:161/udp" # SNMP
+    volumes:
+      - ./opencanary/opencanary.conf:/etc/opencanaryd/opencanary.conf:ro
+      - opencanary_logs:/var/log/opencanary
+    networks:
+      - honeypot
+
+  # ── Alert engine (IP enrichment + email) ──────────────────────────────────
+  alerter:
+    build: ./alerter
+    restart: unless-stopped
+    depends_on:
+      - cowrie
+      - opencanary
+    volumes:
+      - cowrie_logs:/logs/cowrie:ro
+      - opencanary_logs:/logs/opencanary:ro
+    env_file: .env
+    networks:
+      - honeypot
+
+volumes:
+  cowrie_logs:
+  opencanary_logs:
+
+networks:
+  honeypot:
+    driver: bridge
