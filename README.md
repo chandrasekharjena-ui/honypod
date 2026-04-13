@@ -235,6 +235,18 @@ honeypod/
 
 ---
 
+## Documentation
+
+Detailed reference docs are in the [`docs/`](docs/) directory:
+
+| Document | Contents |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Data flow diagrams for all three deployments, network design, security hardening |
+| [docs/events.md](docs/events.md) | Complete Cowrie and OpenCanary event catalogue with example JSON payloads |
+| [docs/alerter.md](docs/alerter.md) | Alerter internals — log tailing, IP enrichment, email format, how to extend |
+
+---
+
 ## Security Notes
 
 - The honeypot security group/firewall allows inbound traffic on all monitored ports from `0.0.0.0/0` by design — this is what makes it discoverable to attackers.
